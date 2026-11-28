@@ -2,7 +2,7 @@
 
 Generated from the [ph24 OpenAPI spec](https://ph24.io/docs/api/openapi.json) (ph24 API 1.0.0). Do not edit: run `bun run generate`.
 
-298 commands. ⚠ = destructive (needs `--force`), 💶 = may cost money.
+300 commands. ⚠ = destructive (needs `--force`), 💶 = may cost money.
 
 ## catalog
 
@@ -1759,7 +1759,7 @@ End a service. `POST /projects/{project}/subscriptions/{subscription}/end` · ab
 
 | Flag | Type | | Description |
 |---|---|---|---|
-| `--when` | now\|period_end | required | \| \| |
+| `--when` | now\|period_end\|destroy | required | \| \| |
 
 ### `ph24 subscriptions end-quote <subscription>`
 
@@ -2054,6 +2054,22 @@ Reinstall a server. `POST /projects/{project}/vps/{vps}/reinstall` · ability `s
 
 Check how a password reset works. `GET /projects/{project}/vps/{vps}/root-password` · ability `services.manage` · beta
 
+### `ph24 vps root-password reset <vps>`
+
+Reset the root password. `POST /projects/{project}/vps/{vps}/root-password` · ability `services.manage` · beta
+
+| Flag | Type | | Description |
+|---|---|---|---|
+| `--restart` | boolean |  | Allow the restart the cloud-init way needs when no guest agent answers. |
+
+### `ph24 vps root-password reveal <vps>`
+
+Show the new root password. `POST /projects/{project}/vps/{vps}/root-password/reveal` · ability `services.manage` · beta
+
+| Flag | Type | | Description |
+|---|---|---|---|
+| `--operation` | string | required | `vop_…` from `root_password_ready`. |
+
 ### `ph24 vps rotate <vps>` ⚠
 
 Change an address. `POST /projects/{project}/vps/{vps}/rotate` · ability `services.manage` · beta
@@ -2241,7 +2257,6 @@ Read the usage again. `POST /projects/{project}/webhostings/{webhosting}/usage/r
 | `voucher-limit-reached` | 422 | The gift voucher limit for new organizations is reached. |
 | `export-limit` | 409 | One data export per day. |
 | `account-pending-deletion` | 403 | This account is being deleted. |
-| `account-moving` | 403 | This account is being moved. |
 | `deletion-blocked` | 422 | The account can't be deleted yet. |
 | `payload-too-large` | 413 | The request body is too large. |
 | `idempotency-key-required` | 422 | An Idempotency-Key header is required. |
