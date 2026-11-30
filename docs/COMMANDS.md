@@ -2,7 +2,7 @@
 
 Generated from the [ph24 OpenAPI spec](https://ph24.io/docs/api/openapi.json) (ph24 API 1.0.0). Do not edit: run `bun run generate`.
 
-300 commands. ⚠ = destructive (needs `--force`), 💶 = may cost money.
+301 commands. ⚠ = destructive (needs `--force`), 💶 = may cost money.
 
 ## catalog
 
@@ -1231,7 +1231,7 @@ Create an IP list. `POST /projects/{project}/ip-lists` · ability `services.mana
 |---|---|---|---|
 | `--description` | string |  |  |
 | `--body-dry-run` | boolean |  | Only check (lockout warning), save nothing. |
-| `--entries` | json[] | required | Up to 1,000 entries by default (`firewall-limit-reached` above). |
+| `--entries` | json[] | required | Up to 5,000 entries by default (`firewall-limit-reached` above). |
 | `--name` | string | required | Up to 64 characters, unique in the project. |
 
 ### `ph24 ip-lists delete <ipList>` ⚠
@@ -1261,7 +1261,7 @@ Change an IP list. `PUT /projects/{project}/ip-lists/{ipList}` · ability `servi
 |---|---|---|---|
 | `--description` | string |  |  |
 | `--body-dry-run` | boolean |  | Only check (lockout warning), save nothing. |
-| `--entries` | json[] | required | Up to 1,000 entries by default (`firewall-limit-reached` above). |
+| `--entries` | json[] | required | Up to 5,000 entries by default (`firewall-limit-reached` above). |
 | `--name` | string | required | Up to 64 characters, unique in the project. |
 
 ## kubernetes
@@ -1890,6 +1890,10 @@ Protect a backup. `PATCH /projects/{project}/vps/{vps}/backups/{backup}` · abil
 
 List command runs. `GET /projects/{project}/vps/{vps}/commands` · ability `services.manage` · beta
 
+### `ph24 vps cpu-fair-use <vps>`
+
+Show the server's CPU averages against the fair-use line. `GET /projects/{project}/vps/{vps}/cpu-fair-use` · ability `services.view` · beta
+
 ### `ph24 vps devices <vps>`
 
 List a server's disks and devices. `GET /projects/{project}/vps/{vps}/devices` · ability `services.view` · beta
@@ -2298,3 +2302,4 @@ Read the usage again. `POST /projects/{project}/webhostings/{webhosting}/usage/r
 | `handover-email-mismatch` | 403 | This hand-over was sent to a different e-mail address. |
 | `handover-not-pending` | 409 | This hand-over is no longer open. |
 | `service-handover-pending` | 409 | This service is being handed over to another customer. |
+| `search-unavailable` | 503 | The search is temporarily unavailable. |

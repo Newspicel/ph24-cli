@@ -1,11 +1,11 @@
 ---
 name: ph24-cli
-description: The ph24 CLI for the ProHosting24 (ph24.io) API, generated from its OpenAPI spec. Use for anything on ph24 / ProHosting24 from the terminal — signing in with a project API token, finding commands with ph24 cli search, ph24 schema, and running its 300 API commands (cloud, vps, kubernetes, subscriptions, domains, webhostings, dns-zones, firewalls, ip-lists, catalog, handovers). Use whenever the user mentions ph24, ProHosting24 or their servers, domains or cloud there.
+description: The ph24 CLI for the ProHosting24 (ph24.io) API, generated from its OpenAPI spec. Use for anything on ph24 / ProHosting24 from the terminal — signing in with a project API token, finding commands with ph24 cli search, ph24 schema, and running its 301 API commands (cloud, vps, kubernetes, subscriptions, domains, webhostings, dns-zones, firewalls, ip-lists, catalog, handovers). Use whenever the user mentions ph24, ProHosting24 or their servers, domains or cloud there.
 ---
 
 # ProHosting24 CLI (`ph24`)
 
-`ph24` is a command-line interface for the ph24 API (`https://ph24.io/api/v1`). Its 300 API commands are generated from the OpenAPI spec (ph24 API 1.0.0): every endpoint that works with a project API token, plus the public catalogue endpoints. Account, organization, login and token management are customer-area only and are not in the CLI.
+`ph24` is a command-line interface for the ph24 API (`https://ph24.io/api/v1`). Its 301 API commands are generated from the OpenAPI spec (ph24 API 1.0.0): every endpoint that works with a project API token, plus the public catalogue endpoints. Account, organization, login and token management are customer-area only and are not in the CLI.
 
 **Prefer retrieval over memory.** Describe the task to `ph24 cli search`, inspect the match with `ph24 schema` or `--help`, and preview with `--dry-run` before running a command you have not verified.
 
@@ -52,7 +52,7 @@ Command groups:
 - `public` (34): Public, Developers, Catalog, Cloud images, Account, Domains
 - `realtime` (1): Projects
 - `subscriptions` (21): Services
-- `vps` (37): Servers, Server firewalls, Services
+- `vps` (38): Servers, Server firewalls, Services
 - `webhostings` (16): Webhosting
 
 ## Pass arguments
@@ -94,7 +94,7 @@ Exit codes: 0 ok · 1 other error · 2 usage (bad flags, missing --force) · 3 n
 - 422: `validation-failed`, `not-orderable`, `legacy-plan-change-first`, `insufficient-credit`, `billing-profile-incomplete`, `verification-limit-reached`, `ssh-key-exists`, `credit-limit-reached`, `quota-exceeded`, `postpaid-not-possible`, `payment-method-unusable`, `prepayment-not-refundable`, `code-invalid`, `code-locked`, `voucher-limit-reached`, `deletion-blocked`, `idempotency-key-required`, `idempotency-conflict`, `next-hop-not-connected`, `next-hop-in-use`, `guest-agent-command-disabled`, `guest-agent-unavailable`, `guest-agent-timeout`, `affiliate-terms-required`, `captcha-failed`, `immediate-start-required`, `cloud-consent-required`, `certificate-invalid`, `flavor-not-offered`, `confirmation-required`
 - 429: `rate-limited`
 - 500: `server-error`
-- 503: `provider-unavailable`, `service-unavailable`
+- 503: `provider-unavailable`, `service-unavailable`, `search-unavailable`
 
 Common fixes: `forbidden` → the token lacks the ability (`ph24 schema <cmd>` names it); `not-found` → wrong id or wrong project (`ph24 auth whoami`); `operation-in-progress` → wait for the running operation; `price-changed` / `fee-not-confirmed` → show the new amount and resend with the token or fee it returns, only after the user agrees.
 
