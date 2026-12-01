@@ -2,7 +2,7 @@
 
 Generated from the [ph24 OpenAPI spec](https://ph24.io/docs/api/openapi.json) (ph24 API 1.0.0). Do not edit: run `bun run generate`.
 
-301 commands. ⚠ = destructive (needs `--force`), 💶 = may cost money.
+303 commands. ⚠ = destructive (needs `--force`), 💶 = may cost money.
 
 ## catalog
 
@@ -37,8 +37,9 @@ List the volume backups of a project. `GET /projects/{project}/cloud/backups` ·
 |---|---|---|---|
 | `--limit` | integer |  | Page size, 1–100. |
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
-| `--sort` | string |  | `created`, `-created` (default), `name`, `-name`. |
+| `--sort` | string |  | `created`, `-created` (default), `name`, `-name`, `size`, `-size`, `state`, `-state`, `volume`, `-volume` (the volume's name when the backup was taken). |
 | `--q` | string |  | Part of the name or of the volume's name. |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 cloud backups restore <backup>` 💶
 
@@ -97,8 +98,10 @@ List the certificates of a project. `GET /projects/{project}/cloud/certificates`
 |---|---|---|---|
 | `--limit` | integer |  | Page size, 1–100. |
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
-| `--sort` | string |  | `name` (default), `expires` or `created`, `-` in front for descending. |
+| `--sort` | string |  | `name` (default), `expires` (certificates not issued yet last ascending, first descending), `created`, `state` or `source`, `-` in front for descending. |
 | `--filter-name` | string |  | Part of the name. |
+| `--q` | string |  | Search in the name (part of it), the certificate ID and its names (a whole name, e.g. `shop.example.com`) (up to 200 characters). |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 cloud consent create`
 
@@ -146,9 +149,11 @@ List the firewalls of a project. `GET /projects/{project}/cloud/firewalls` · ab
 |---|---|---|---|
 | `--limit` | integer |  | Page size, 1–100. |
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
-| `--sort` | string |  | `name` (default) or `created`, `-` in front for descending. |
+| `--sort` | string |  | `name` (default), `created`, `kind` or `state`, `-` in front for descending. |
 | `--filter-name` | string |  | Part of the name. |
 | `--filter-kind` | string |  | `default`, `custom` or `managed`. |
+| `--q` | string |  | Search in the name and description (parts of them) and the firewall ID (up to 200 characters). |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 cloud firewalls rules create <firewall>` 💶
 
@@ -233,6 +238,9 @@ List floating IPs. `GET /projects/{project}/cloud/floating-ips` · ability `clou
 |---|---|---|---|
 | `--limit` | integer |  | Page size, 1–100. |
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
+| `--sort` | string |  | `created` (default, oldest first), `address` (floating IPs without an address yet last ascending, first descending) or `state`, `-` in front for descending. |
+| `--q` | string |  | Search in the address (a whole address, or leading IPv4 octets such as `203.0.113`) and the floating IP's ID (up to 200 characters). |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 cloud get`
 
@@ -262,9 +270,13 @@ List the images of a project. `GET /projects/{project}/cloud/images` · ability 
 |---|---|---|---|
 | `--limit` | integer |  | Page size, 1–100. |
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
-| `--sort` | string |  | `name` (default), `-name`, `created` or `-created`. |
+| `--sort` | string |  | `name` (default), `-name`, `created`, `-created`, `state`, `-state`, `origin`, `-origin` or `size`, `-size` (images without a known size last ascending, first descending). |
 | `--filter-location` | string |  | Only images of this location (`clo_…`). |
 | `--filter-own` | string |  | `true`: only the project's own images. |
+| `--filter-public` | string |  | `true`: only the public images of the locations. |
+| `--q` | string |  | Part of the name or of the OS name, or the image's `id`. |
+| `--filter-source-server` | string |  | Only the snapshots of these servers: up to 100 `srv_…`, comma-separated. |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 cloud images update <image>`
 
@@ -349,7 +361,10 @@ List the load balancers of a project. `GET /projects/{project}/cloud/load-balanc
 |---|---|---|---|
 | `--limit` | integer |  | Page size, 1–100. |
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
+| `--sort` | string |  | `name` (default), `created` or `state`, `-` in front for descending. |
 | `--filter-name` | string |  | Part of the name. |
+| `--q` | string |  | Search in the name and the address (parts of them) and the load balancer ID (up to 200 characters). |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 cloud load-balancers listeners create <lb>` 💶
 
@@ -467,6 +482,10 @@ List the project's private networks. `GET /projects/{project}/cloud/networks` ·
 |---|---|---|---|
 | `--limit` | integer |  | Page size, 1–100. |
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
+| `--sort` | string |  | `created` (default, oldest first), `name` or `state`, `-` in front for descending. |
+| `--filter-name` | string |  | Part of the name. |
+| `--q` | string |  | Search in the network's name, the network ID and its subnets' names (parts of them) and CIDRs (a whole CIDR, or leading IPv4 octets such as `10.0`) (up to 200 characters). |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 cloud networks update <network>`
 
@@ -539,6 +558,10 @@ List the project's public IPv4 addresses. `GET /projects/{project}/cloud/public-
 |---|---|---|---|
 | `--limit` | integer |  | Page size, 1–100. |
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
+| `--sort` | string |  | `tracked` (default, held longest first), `address` or `kind`, `-` in front for descending. |
+| `--filter-kind` | string |  | `server_port`, `floating_ip`, `router_gateway` or `load_balancer`. |
+| `--q` | string |  | Search by the address (a whole address, or leading octets such as `203.0.113`) or the ID of what holds it or what it is attached to (parts of them) (up to 200 characters). |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 cloud public-ips rdns <ip>`
 
@@ -594,6 +617,14 @@ List routers. `GET /projects/{project}/cloud/routers` · ability `cloud.view` ·
 |---|---|---|---|
 | `--limit` | integer |  | Page size, 1–100. |
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
+| `--sort` | string |  | `created` (default, oldest first), `name` or `state`, `-` in front for descending. |
+| `--filter-name` | string |  | Part of the name. |
+| `--q` | string |  | Search in the router's name (part of it), the router ID and its gateway addresses (a whole address) (up to 200 characters). |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
+
+### `ph24 cloud routers ports delete <router> <port>` ⚠
+
+Remove a leftover interface. `DELETE /projects/{project}/cloud/routers/{router}/ports/{port}` · ability `cloud.manage` · beta
 
 ### `ph24 cloud routers routes create <router>`
 
@@ -693,9 +724,11 @@ List the cloud servers of a project. `GET /projects/{project}/cloud/servers` · 
 |---|---|---|---|
 | `--limit` | integer |  | Page size, 1–100. |
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
-| `--sort` | string |  | `created`, `-created` (default) or `name`, `-name`. |
+| `--sort` | string |  | `created`, `-created` (default), `name`, `-name`, `state`, `-state` or `flavor`, `-flavor` (the flavor's name). |
 | `--filter-state` | string |  | One state, e.g. `running`, `stopped`, `error`. |
-| `--q` | string |  | Part of the name, or an address. |
+| `--q` | string |  | Part of the name, an address, or the v2 or OpenStack id. |
+| `--filter-network` | string |  | Only servers with an address in this private network (`net_…`). |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 cloud servers rebuild <server>` ⚠ 💶
 
@@ -776,8 +809,9 @@ List volume snapshots. `GET /projects/{project}/cloud/snapshots` · ability `clo
 |---|---|---|---|
 | `--limit` | integer |  | Page size, 1–100. |
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
-| `--sort` | string |  | `created`, `-created` (default), `name`, `-name`. |
+| `--sort` | string |  | `created`, `-created` (default), `name`, `-name`, `size`, `-size`, `state`, `-state`. |
 | `--q` | string |  | Part of the name. |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 cloud subnets create <network>` 💶
 
@@ -843,8 +877,9 @@ List a volume's backups. `GET /projects/{project}/cloud/volumes/{volume}/backups
 |---|---|---|---|
 | `--limit` | integer |  | Page size, 1–100. |
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
-| `--sort` | string |  | `created`, `-created` (default), `name`, `-name`. |
+| `--sort` | string |  | `created`, `-created` (default), `name`, `-name`, `size`, `-size`, `state`, `-state`, `volume`, `-volume` (the volume's name when the backup was taken). |
 | `--q` | string |  | Part of the name. |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 cloud volumes create` 💶
 
@@ -893,10 +928,12 @@ List the volumes of a project. `GET /projects/{project}/cloud/volumes` · abilit
 |---|---|---|---|
 | `--limit` | integer |  | Page size, 1–100. |
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
-| `--sort` | string |  | `created`, `-created` (default), `name`, `-name`, `size`, `-size`. |
+| `--sort` | string |  | `created`, `-created` (default), `name`, `-name`, `size`, `-size`, `state`, `-state`, `type`, `-type` (the volume type). |
 | `--filter-state` | string |  | One state, e.g. `available`, `in_use`, `error`. |
 | `--filter-kind` | string |  | `boot` or `data`. |
-| `--q` | string |  | Part of the name, or the v2 or OpenStack id. |
+| `--q` | string |  | Part of the name or of the attached server's name, or the v2 or OpenStack id. |
+| `--filter-server` | string |  | Only the volumes attached to these servers: up to 100 `srv_…`, comma-separated. |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 cloud volumes snapshots create <volume>` 💶
 
@@ -915,8 +952,9 @@ List a volume's snapshots. `GET /projects/{project}/cloud/volumes/{volume}/snaps
 |---|---|---|---|
 | `--limit` | integer |  | Page size, 1–100. |
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
-| `--sort` | string |  | `created`, `-created` (default), `name`, `-name`. |
+| `--sort` | string |  | `created`, `-created` (default), `name`, `-name`, `size`, `-size`, `state`, `-state`. |
 | `--q` | string |  | Part of the name. |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 cloud volumes update <volume>`
 
@@ -956,8 +994,11 @@ List the DNS zones of a project. `GET /projects/{project}/dns-zones` · ability 
 |---|---|---|---|
 | `--limit` | integer |  | Page size, 1–100. |
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
+| `--sort` | string |  | `name` (default), `created` or `delegation`, with `-` for descending. |
+| `--q` | string |  | Part of the domain. |
 | `--filter-name` | string |  | Part of the domain. |
 | `--filter-delegation` | string |  | `ours`, `partly`, `other`, `none` or `unknown`. |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 dns-zones records change <zone>`
 
@@ -981,6 +1022,7 @@ List the records of a DNS zone. `GET /projects/{project}/dns-zones/{zone}/record
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
 | `--filter-type` | string |  | A record type, e.g. `MX`. |
 | `--filter-name` | string |  | Part of the name. |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ## domain-check
 
@@ -1003,6 +1045,7 @@ List the contacts you can choose as a domain owner. `GET /projects/{project}/dom
 |---|---|---|---|
 | `--limit` | integer |  | Page size, 1–100. |
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ## domain-prices
 
@@ -1051,8 +1094,10 @@ List the domains of a project. `GET /projects/{project}/domains` · ability `ser
 |---|---|---|---|
 | `--limit` | integer |  | Page size, 1–100. |
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
+| `--sort` | string |  | `name` (default), `expires` (domains without a confirmed expiry last ascending, first descending), `created` or `status`, with `-` for descending. |
 | `--q` | string |  | Part of the domain. |
 | `--filter-status` | string |  | `ordering`, `active`, `expiring`, `deleted`, `transferred_out` or `failed`. |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 domains mail check <domain>`
 
@@ -1091,6 +1136,8 @@ List mail aliases. `GET /projects/{project}/domains/{domain}/mail-aliases` · ab
 | `--limit` | integer |  | Page size, 1–100. |
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
 | `--q` | string |  | Part of the address. |
+| `--sort` | string |  | `address` (default) or `created` (when the alias was taken over), with `-` for descending. |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 domains mailboxes create <domain>`
 
@@ -1109,8 +1156,9 @@ List mailboxes. `GET /projects/{project}/domains/{domain}/mailboxes` · ability 
 | `--limit` | integer |  | Page size, 1–100. |
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
 | `--q` | string |  | Part of the address. |
-| `--sort` | string |  | `address`, `status`, `usage` or `created`, with `-` for descending. |
+| `--sort` | string |  | `address` (default), `status`, `usage` (mailboxes whose usage wasn't read yet last ascending, first descending) or `created`, with `-` for descending. |
 | `--filter-status` | string |  | `creating`, `needs_password`, `active`, `deleting` or `failed`. |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 domains nameservers <domain>` 💶
 
@@ -1172,6 +1220,8 @@ List firewalls. `GET /projects/{project}/firewalls` · ability `services.view` �
 | `--sort` | string |  | `name`, `-name`, `updated` or `-updated`. |
 | `--q` | string |  | Search in name and description. |
 | `--filter-server` | string |  | Only firewalls on this server (`vps_…`). |
+| `--filter-policy` | string |  | Only firewalls with this inbound default: `drop` or `allow`. |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 firewalls servers <firewall>`
 
@@ -1231,7 +1281,7 @@ Create an IP list. `POST /projects/{project}/ip-lists` · ability `services.mana
 |---|---|---|---|
 | `--description` | string |  |  |
 | `--body-dry-run` | boolean |  | Only check (lockout warning), save nothing. |
-| `--entries` | json[] | required | Up to 5,000 entries by default (`firewall-limit-reached` above). |
+| `--entries` | json[] | required | Up to 1,000 entries by default (`firewall-limit-reached` above; a list with more from before only shrinks). |
 | `--name` | string | required | Up to 64 characters, unique in the project. |
 
 ### `ph24 ip-lists delete <ipList>` ⚠
@@ -1252,6 +1302,7 @@ List IP lists. `GET /projects/{project}/ip-lists` · ability `services.view` · 
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
 | `--sort` | string |  | `name`, `-name`, `updated` or `-updated`. |
 | `--q` | string |  | Search in name, description and addresses. |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 ip-lists update <ipList>`
 
@@ -1261,7 +1312,7 @@ Change an IP list. `PUT /projects/{project}/ip-lists/{ipList}` · ability `servi
 |---|---|---|---|
 | `--description` | string |  |  |
 | `--body-dry-run` | boolean |  | Only check (lockout warning), save nothing. |
-| `--entries` | json[] | required | Up to 5,000 entries by default (`firewall-limit-reached` above). |
+| `--entries` | json[] | required | Up to 1,000 entries by default (`firewall-limit-reached` above; a list with more from before only shrinks). |
 | `--name` | string | required | Up to 64 characters, unique in the project. |
 
 ## kubernetes
@@ -1343,8 +1394,10 @@ List the Kubernetes clusters of a project. `GET /projects/{project}/kubernetes/c
 |---|---|---|---|
 | `--limit` | integer |  | Page size, 1–100. |
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
+| `--sort` | string |  | `name` (default), `-name`, `created`, `-created`, `state`, `-state`. |
 | `--filter-name` | string |  | Part of the name. |
 | `--filter-state` | string |  | One state, e.g. `running`. |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 kubernetes clusters nodes <cluster>`
 
@@ -1627,6 +1680,10 @@ Where to connect for live updates. `GET /public/realtime` · beta
 
 Public figures. `GET /public/stats` · beta
 
+### `ph24 public traffic-pool`
+
+Show when the traffic pool starts. `GET /public/traffic-pool` · beta
+
 ### `ph24 public unsubscribe`
 
 Unsubscribe from offers and news. `POST /public/unsubscribe` · beta
@@ -1732,6 +1789,8 @@ List a service's charges. `GET /projects/{project}/subscriptions/{subscription}/
 |---|---|---|---|
 | `--limit` | integer |  | Page size, 1–100. |
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
+| `--sort` | string |  | `-created` (default, newest first), `created` or `amount` / `-amount` (the charged amount). |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 subscriptions create` 💶
 
@@ -1789,7 +1848,9 @@ List the services of a project. `GET /projects/{project}/subscriptions` · abili
 |---|---|---|---|
 | `--limit` | integer |  | Page size, 1–100. |
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
+| `--sort` | string |  | `-created` (default, newest first), `created` or `status` / `-status`. |
 | `--filter-status` | string |  | `pending`, `active`, `suspended` or `ended`. |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 subscriptions pay-ahead <subscription>` 💶
 
@@ -1851,6 +1912,7 @@ List the server's activity. `GET /projects/{project}/vps/{vps}/activity` · abil
 |---|---|---|---|
 | `--limit` | integer |  | Page size, 1–100. |
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 vps backup-job <vps>`
 
@@ -2001,7 +2063,11 @@ List the servers of a project. `GET /projects/{project}/vps` · ability `service
 |---|---|---|---|
 | `--limit` | integer |  | Page size, 1–100. |
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
+| `--sort` | string |  | `-created` (default, newest first), `created`, `hostname` / `-hostname`, `state` / `-state` or `due` / `-due`: due first, by `billing.paid_until`, an hourly server by `billing.credit_lasts_until` (onl |
 | `--filter-state` | string |  | `provisioning`, `running`, `stopped`, `provision_failed`, `deleting`, `deleted` or `released_to_v1`. |
+| `--q` | string |  | Search in the hostname, the label and the server ID, or an IP address of the server: a whole address (an IPv6 address finds its /64), the /64 as CIDR, or its first IPv4 octets (`203.0.113`) or IPv6 gr |
+| `--filter-subscription` | string |  | Only the server of this service (`sub_…`). |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 vps media <vps>`
 
@@ -2157,6 +2223,7 @@ List the webhostings of a project. `GET /projects/{project}/webhostings` · abil
 | `--q` | string |  | Part of the main domain. |
 | `--sort` | string |  | `domain`, `state` or `created`, with `-` in front for descending. |
 | `--filter-state` | string |  | `provisioning`, `active`, `suspended`, `held`, `deleting`, `deleted` or `provision_failed`. |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 webhostings login <webhosting>`
 
@@ -2178,6 +2245,7 @@ List the sites of a webhosting. `GET /projects/{project}/webhostings/{webhosting
 |---|---|---|---|
 | `--limit` | integer |  | Page size, 1–100. |
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 webhostings sites mail <webhosting> <site>`
 
@@ -2195,9 +2263,11 @@ List the records of a site. `GET /projects/{project}/webhostings/{webhosting}/si
 |---|---|---|---|
 | `--limit` | integer |  | Page size, 1–100. |
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
+| `--sort` | string |  | `name` (default) or `type`, `-` in front for descending. |
 | `--q` | string |  | Part of the name or value. |
 | `--filter-type` | string |  | A record type, e.g. `MX`. |
 | `--filter-state` | string |  | `wanted`, `conflict` or `detached`. |
+| `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 webhostings sites zone <webhosting> <site>`
 
