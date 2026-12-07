@@ -2,7 +2,7 @@
 
 Generated from the [ph24 OpenAPI spec](https://ph24.io/docs/api/openapi.json) (ph24 API 1.0.0). Do not edit: run `bun run generate`.
 
-303 commands. ⚠ = destructive (needs `--force`), 💶 = may cost money.
+304 commands. ⚠ = destructive (needs `--force`), 💶 = may cost money.
 
 ## catalog
 
@@ -1939,6 +1939,10 @@ Delete a backup. `DELETE /projects/{project}/vps/{vps}/backups/{backup}` · abil
 ### `ph24 vps backups list <vps>`
 
 List backups. `GET /projects/{project}/vps/{vps}/backups` · ability `services.view` · beta
+
+### `ph24 vps backups restore <vps> <backup>` ⚠
+
+Restore a backup. `POST /projects/{project}/vps/{vps}/backups/{backup}/restore` · ability `services.manage` · beta
 
 ### `ph24 vps backups update <vps> <backup>`
 
