@@ -2,7 +2,7 @@
 
 Generated from the [ph24 OpenAPI spec](https://ph24.io/docs/api/openapi.json) (ph24 API 1.0.0). Do not edit: run `bun run generate`.
 
-304 commands. ⚠ = destructive (needs `--force`), 💶 = may cost money.
+309 commands. ⚠ = destructive (needs `--force`), 💶 = may cost money.
 
 ## catalog
 
@@ -13,7 +13,7 @@ Show a plan group with your prices. `GET /projects/{project}/catalog/plan-group`
 | Flag | Type | | Description |
 |---|---|---|---|
 | `--slug` | string | required | The plan group, e.g. from `/offers/{slug}`. |
-| `--campaign-token` | string |  | The private link token of the campaign segment the group belongs to (S-098). |
+| `--campaign-token` | string |  | The private link token of the campaign segment the group belongs to. |
 
 ### `ph24 catalog plans`
 
@@ -48,10 +48,10 @@ Restore a volume backup. `POST /projects/{project}/cloud/backups/{backup}/restor
 | Flag | Type | | Description |
 |---|---|---|---|
 | `--availability-zone` | string |  | A volume availability zone of the location; default: OpenStack chooses. |
-| `--name` | string | required | The new volume's name (hostname rules). |
+| `--name` | string | required | The new volume's name: `a-z`, `0-9`, `-`, 1–63 characters; need not be unique. |
 | `--price-token` | string |  | The `price_token` of the price preview the dialog showed (`POST …/cloud/price-preview`): when the price changed since, the request is refused with `price-changed` and the new price. Optional for API c |
 | `--size-gb` | integer |  | Whole GB, at least the backup's size (default: the backup's size), at most 10240. |
-| `--volume-type` | string | required | A volume type of the backup's location. |
+| `--volume-type` | string | required | A volume type of the backup's location (`/public/cloud/locations/{location}/volume-types`). |
 
 ### `ph24 cloud backups update <backup>`
 
@@ -59,8 +59,8 @@ Rename or protect a volume backup. `PATCH /projects/{project}/cloud/backups/{bac
 
 | Flag | Type | | Description |
 |---|---|---|---|
-| `--name` | string |  | Hostname rules: `a-z`, `0-9`, `-`, 1–63 characters. |
-| `--protected` | boolean |  | A protected backup is never pruned by the schedule. |
+| `--name` | string |  | The backup's new name: `a-z`, `0-9`, `-`, 1–63 characters. |
+| `--protected` | boolean |  | `true` protects the backup: the schedule never deletes it, it doesn't count against the schedule's `keep`, and deleting it is refused (409) until `false` removes the protection. |
 
 ### `ph24 cloud certificates create` 💶
 
@@ -88,7 +88,7 @@ Get a certificate from Let's Encrypt. `POST /projects/{project}/cloud/certificat
 | Flag | Type | | Description |
 |---|---|---|---|
 | `--domains` | string[] | required | 1–100 names (`*.` allowed), each in a DNS zone of the organization at ph24 or behind a CNAME to ph24 (see `domains[].cname`). |
-| `--name` | string | required |  |
+| `--name` | string | required | The certificate's name in the project, 1–255 characters. |
 
 ### `ph24 cloud certificates list`
 
@@ -208,7 +208,7 @@ Attach to a server port (`202`). `POST /projects/{project}/cloud/floating-ips/{f
 
 | Flag | Type | | Description |
 |---|---|---|---|
-| `--port` | string | required | `prt_…` of a server in a private network of the project |
+| `--port` | string | required | The port (`prt_…`) of a project server in a private network; its subnet needs a router with the public network as gateway (`external-network-unreachable` otherwise). |
 
 ### `ph24 cloud floating-ips create` 💶
 
@@ -216,7 +216,7 @@ Create a floating IP. `POST /projects/{project}/cloud/floating-ips` · ability `
 
 | Flag | Type | | Description |
 |---|---|---|---|
-| `--location` | string |  | `clo_…`: optional; when sent, the project's location. |
+| `--location` | string |  | The cloud location (`clo_…`); optional, and when sent it must be the project's location. |
 
 ### `ph24 cloud floating-ips delete <floating_ip>` ⚠
 
@@ -318,13 +318,13 @@ Create a load balancer. `POST /projects/{project}/cloud/load-balancers` · abili
 
 | Flag | Type | | Description |
 |---|---|---|---|
-| `--availability-zone` | string |  | Empty = Octavia's default. |
-| `--description` | string |  |  |
-| `--flavor` | string | required | An offered size (`GET …/load-balancer-flavors`). |
+| `--availability-zone` | string |  | One of the offered availability zones; empty = Octavia's default. |
+| `--description` | string |  | Plain text, up to 255 characters. |
+| `--flavor` | string | required | An offered size: an `id` from `GET …/load-balancer-flavors`. |
 | `--listeners` | json[] | required | 1–10 listeners, each with its default pool. |
 | `--location-id` | string |  | The cloud location (`clo_…`): optional; when sent, the location the project's cloud was set up in. |
-| `--name` | string | required | Plain text, 1–255. |
-| `--vip-subnet` | string |  | `sbn_…`: a private VIP on this subnet (attach a floating IP to its port for public access); empty = a public IPv4 on the location's external network. |
+| `--name` | string | required | Plain text, 1–255 characters. |
+| `--vip-subnet` | string |  | A private subnet of the project (`sbn_…`) for a private VIP (attach a floating IP to its port for public access); empty = a public IPv4 on the location's public network. |
 
 ### `ph24 cloud load-balancers delete <lb>` ⚠ 💶
 
@@ -344,14 +344,14 @@ Set a pool's health monitor. `PUT /projects/{project}/cloud/load-balancers/{lb}/
 
 | Flag | Type | | Description |
 |---|---|---|---|
-| `--delay` | integer |  | Seconds, default 60. |
-| `--expected-codes` | string |  | HTTP(S): default `200`; `200-299` or `200,201`. |
-| `--http-method` | string |  | HTTP(S): default `GET`. |
+| `--delay` | integer |  | Seconds between checks, 1–86400 (default 60). |
+| `--expected-codes` | string |  | HTTP(S) monitors: the status codes that count as healthy: one code (`200`, the default), a range (`200-299`) or a list (`200,201`). |
+| `--http-method` | string |  | HTTP(S) monitors: the method, `GET` (default), `HEAD`, `POST`, `PUT`, `DELETE`, `OPTIONS`, `PATCH`, `CONNECT` or `TRACE`. |
 | `--max-retries` | integer |  | Successful checks (1–10, default 1) before a member counts as up. |
 | `--max-retries-down` | integer |  | Failed checks (1–10, default 1) before a member counts as down. |
-| `--timeout` | integer |  | Seconds, default 30. |
-| `--type` | string |  | `HTTP`, `HTTPS`, `PING`, `TCP`; UDP pools also `UDP-CONNECT`. |
-| `--url-path` | string |  | HTTP(S): default `/`. |
+| `--timeout` | integer |  | Seconds a check may take, 1–86400 and not longer than `delay` (default 30). |
+| `--type` | string |  | `HTTP`, `HTTPS`, `PING` or `TCP`; UDP pools take `UDP-CONNECT`, `HTTP`, `TCP` or `PING`. Required for a new monitor; an existing monitor keeps its type. |
+| `--url-path` | string |  | HTTP(S) monitors: the path to request, starting with `/` (default `/`). |
 
 ### `ph24 cloud load-balancers list`
 
@@ -372,13 +372,13 @@ Add a listener. `POST /projects/{project}/cloud/load-balancers/{lb}/listeners` �
 
 | Flag | Type | | Description |
 |---|---|---|---|
-| `--allowed-cidrs` | string[] |  | Only these ranges may connect; empty = any (clears it). |
-| `--certificate` | string |  | `crt_…` for TERMINATED_HTTPS; null removes it. |
-| `--connection-limit` | integer |  | -1 = unlimited (default). |
-| `--default-pool` | string |  | `lbp_…` of this load balancer. |
-| `--name` | string |  |  |
+| `--allowed-cidrs` | string[] |  | Only these address ranges (CIDR, up to 50) may connect; empty or null = any address. |
+| `--certificate` | string |  | A ready certificate of the project (`crt_…`): required for `TERMINATED_HTTPS`, refused for the other protocols. |
+| `--connection-limit` | integer |  | The most connections at once: -1 = unlimited (default), or 1–1000000. |
+| `--default-pool` | string |  | A pool of this load balancer to forward to (`lbp_…`); its protocol must suit the listener's. |
+| `--name` | string |  | Plain text, up to 255 characters; empty or left out = no name. |
 | `--port` | integer | required | 1–65535; can't change later. |
-| `--protocol` | string | required | `HTTP`, `HTTPS` (passed through), `TCP`, `UDP` or `TERMINATED_HTTPS`; can't change later. |
+| `--protocol` | string | required | `HTTP`, `HTTPS` (TLS passed through), `TCP`, `UDP` or `TERMINATED_HTTPS` (TLS ended with `certificate`); can't change later. |
 
 ### `ph24 cloud load-balancers listeners delete <lb> <listener>` ⚠ 💶
 
@@ -390,11 +390,11 @@ Change a listener. `PATCH /projects/{project}/cloud/load-balancers/{lb}/listener
 
 | Flag | Type | | Description |
 |---|---|---|---|
-| `--allowed-cidrs` | string[] |  | Only these ranges may connect; empty = any (clears it). |
-| `--certificate` | string |  | `crt_…` for TERMINATED_HTTPS; null removes it. |
-| `--connection-limit` | integer |  | -1 = unlimited (default). |
-| `--default-pool` | string |  | `lbp_…` of this load balancer; null removes it. |
-| `--name` | string |  |  |
+| `--allowed-cidrs` | string[] |  | Only these address ranges (CIDR, up to 50) may connect; empty or null = any address (clears the list). |
+| `--certificate` | string |  | A ready certificate of the project (`crt_…`) for `TERMINATED_HTTPS`; null removes it. |
+| `--connection-limit` | integer |  | The most connections at once: -1 = unlimited, or 1–1000000. |
+| `--default-pool` | string |  | A pool of this load balancer to forward to (`lbp_…`); null removes it. |
+| `--name` | string |  | Plain text, up to 255 characters; empty or null = no name. |
 
 ### `ph24 cloud load-balancers members create <lb> <pool>` 💶
 
@@ -403,10 +403,10 @@ Add a pool member. `POST /projects/{project}/cloud/load-balancers/{lb}/pools/{po
 | Flag | Type | | Description |
 |---|---|---|---|
 | `--address` | string | required | An IPv4 or IPv6 address (a project server's or any reachable one). |
-| `--name` | string |  |  |
+| `--name` | string |  | Plain text, up to 255 characters; empty or left out = no name. |
 | `--port` | integer | required | The member's port, 1–65535. |
-| `--subnet` | string |  | `sbn_…` of the project: reached through that private subnet; empty = an external member. |
-| `--weight` | integer |  | 0–256 (default 1). |
+| `--subnet` | string |  | A private subnet of the project (`sbn_…`) the member is reached through; empty = an external member, reached from the VIP's network. |
+| `--weight` | integer |  | 0–256 (default 1); a higher weight gets more traffic, 0 = no new connections. |
 
 ### `ph24 cloud load-balancers members delete <lb> <pool> <member>` ⚠ 💶
 
@@ -418,8 +418,8 @@ Change a pool member. `PATCH /projects/{project}/cloud/load-balancers/{lb}/pools
 
 | Flag | Type | | Description |
 |---|---|---|---|
-| `--name` | string |  |  |
-| `--weight` | integer |  | 0–256. |
+| `--name` | string |  | Plain text, up to 255 characters; empty or null = no name. |
+| `--weight` | integer |  | 0–256; a higher weight gets more traffic, 0 = no new connections. |
 
 ### `ph24 cloud load-balancers pools create <lb>` 💶
 
@@ -428,11 +428,11 @@ Add a pool. `POST /projects/{project}/cloud/load-balancers/{lb}/pools` · abilit
 | Flag | Type | | Description |
 |---|---|---|---|
 | `--algorithm` | string |  | `ROUND_ROBIN` (default), `LEAST_CONNECTIONS` or `SOURCE_IP`. |
-| `--health-monitor` | json |  | Checks the members; null or missing = none. |
-| `--members` | json[] |  | The backends to start with (up to 50); more can be added later. |
-| `--name` | string |  |  |
-| `--protocol` | string | required | `HTTP`, `HTTPS`, `TCP`, `UDP`, `PROXY` or `PROXYV2` (Octavia's compatibility matrix applies). |
-| `--session-persistence` | json |  | `{type: SOURCE_IP\|HTTP_COOKIE\|APP_COOKIE, cookie_name?}`; null clears it. |
+| `--health-monitor` | json |  | Checks the members; null or left out = no monitor. |
+| `--members` | json[] |  | The members to start with (up to 50); more can be added later. |
+| `--name` | string |  | Plain text, up to 255 characters; empty or left out = no name. |
+| `--protocol` | string | required | `HTTP`, `HTTPS`, `TCP`, `UDP`, `PROXY` or `PROXYV2` (Octavia's listener and pool protocol pairs apply). |
+| `--session-persistence` | json |  | Which member a client sticks to; null or left out = none. |
 
 ### `ph24 cloud load-balancers pools delete <lb> <pool>` ⚠ 💶
 
@@ -444,9 +444,9 @@ Change a pool. `PATCH /projects/{project}/cloud/load-balancers/{lb}/pools/{pool}
 
 | Flag | Type | | Description |
 |---|---|---|---|
-| `--algorithm` | string |  | `ROUND_ROBIN` (default), `LEAST_CONNECTIONS` or `SOURCE_IP`. |
-| `--name` | string |  |  |
-| `--session-persistence` | json |  | `{type: SOURCE_IP\|HTTP_COOKIE\|APP_COOKIE, cookie_name?}`; null clears it. |
+| `--algorithm` | string |  | `ROUND_ROBIN`, `LEAST_CONNECTIONS` or `SOURCE_IP`. |
+| `--name` | string |  | Plain text, up to 255 characters; empty or null = no name. |
+| `--session-persistence` | json |  | Which member a client sticks to; null clears it. |
 
 ### `ph24 cloud load-balancers update <lb>` 💶
 
@@ -454,8 +454,8 @@ Change a load balancer. `PATCH /projects/{project}/cloud/load-balancers/{lb}` ·
 
 | Flag | Type | | Description |
 |---|---|---|---|
-| `--description` | string |  |  |
-| `--name` | string |  |  |
+| `--description` | string |  | Plain text, up to 255 characters; empty or null clears it. |
+| `--name` | string |  | Plain text, 1–255 characters. |
 
 ### `ph24 cloud networks create` 💶
 
@@ -463,7 +463,7 @@ Create a private network. `POST /projects/{project}/cloud/networks` · ability `
 
 | Flag | Type | | Description |
 |---|---|---|---|
-| `--location` | string |  | `clo_…`: optional; when sent, the project's location. |
+| `--location` | string |  | The cloud location (`clo_…`); optional, and when sent it must be the project's location. |
 | `--name` | string | required | Plain text, up to 255 characters. |
 
 ### `ph24 cloud networks delete <network>` ⚠
@@ -526,7 +526,7 @@ Set or remove the reverse DNS of an address in the port's IPv6 /64. `PUT /projec
 | Flag | Type | | Description |
 |---|---|---|---|
 | `--address` | string | required | Any IPv6 address inside the /64. |
-| `--hostname` | string |  | Any valid hostname (RFC 1123, IDNs as punycode), up to 253 characters; null or empty removes it. |
+| `--hostname` | string |  | Any valid hostname (RFC 1123, IDNs as punycode), up to 253 characters; null or empty removes the entry. |
 
 ### `ph24 cloud ports list`
 
@@ -578,8 +578,8 @@ Create a router. `POST /projects/{project}/cloud/routers` · ability `cloud.mana
 | Flag | Type | | Description |
 |---|---|---|---|
 | `--external-gateway` | boolean | required | true: the public network as gateway (a billed public IPv4); false: internal only (free). |
-| `--location` | string |  | `clo_…`: optional; when sent, the project's location. |
-| `--name` | string | required |  |
+| `--location` | string |  | The cloud location (`clo_…`); optional, and when sent it must be the project's location. |
+| `--name` | string | required | Plain text, up to 255 characters. |
 
 ### `ph24 cloud routers delete <router>` ⚠
 
@@ -632,8 +632,8 @@ Add a static route (`202`). `POST /projects/{project}/cloud/routers/{router}/rou
 
 | Flag | Type | | Description |
 |---|---|---|---|
-| `--destination` | string | required | CIDR, e.g. `192.168.10.0/24`. |
-| `--nexthop` | string | required | An address inside a subnet attached to the router. |
+| `--destination` | string | required | The destination address range (CIDR), e.g. `192.168.10.0/24`. |
+| `--nexthop` | string | required | The address to send that traffic to, inside a subnet attached to the router. |
 
 ### `ph24 cloud routers routes delete <router>` ⚠
 
@@ -641,8 +641,8 @@ Remove a static route. `DELETE /projects/{project}/cloud/routers/{router}/routes
 
 | Flag | Type | | Description |
 |---|---|---|---|
-| `--destination` | string | required | CIDR, e.g. `192.168.10.0/24`. |
-| `--nexthop` | string | required | An address inside a subnet attached to the router. |
+| `--destination` | string | required | The destination address range (CIDR), e.g. `192.168.10.0/24`. |
+| `--nexthop` | string | required | The address to send that traffic to, inside a subnet attached to the router. |
 
 ### `ph24 cloud routers update <router>`
 
@@ -673,7 +673,7 @@ Create cloud servers. `POST /projects/{project}/cloud/servers` · ability `cloud
 | `--availability-zone` | string |  | One of the location's compute availability zones (`/public/cloud/locations/{location}/availability-zones`); default: OpenStack chooses. |
 | `--boot-volume-gb` | integer |  | Size of the boot volume in GB, only for flavors without a disk (`disk_gib` 0): at least the image's `min_disk_gb` (and 1), at most 10240. Flavors with a disk boot from a volume of their disk size. |
 | `--count` | integer |  | How many servers, 1–10 (default 1); each gets its own operation and its own password. |
-| `--firewalls` | string[] |  | Firewalls (`fwl_…`, S-087). Until firewalls can be managed every server gets the project's default firewall. |
+| `--firewalls` | string[] |  | Active firewalls (`fwl_…`) of the project at this location, at most 10; none: the project's default firewall. |
 | `--flavor-id` | string | required | A flavor of the location (OpenStack id from `/public/cloud/locations/{location}/flavors`). |
 | `--generate-password` | boolean |  | Let ph24 generate a password: returned once per server in this answer, never again. Not together with `password`. |
 | `--image-id` | string | required | An active image (`img_…`): public at the location or the project's own. |
@@ -710,7 +710,7 @@ Set a server's firewalls. `PUT /projects/{project}/cloud/servers/{server}/firewa
 
 | Flag | Type | | Description |
 |---|---|---|---|
-| `--firewalls` | string[] | required | The full set (`fwl_…`), at least one: firewalls missing here are removed from the server. |
+| `--firewalls` | string[] | required | The firewalls (`fwl_…`), 1–50: firewalls missing here are removed from the server; an empty set is refused (`last-firewall`). |
 
 ### `ph24 cloud servers get <server>`
 
@@ -726,7 +726,7 @@ List the cloud servers of a project. `GET /projects/{project}/cloud/servers` · 
 | `--cursor` | string |  | From `meta.next_cursor` of the previous page. |
 | `--sort` | string |  | `created`, `-created` (default), `name`, `-name`, `state`, `-state` or `flavor`, `-flavor` (the flavor's name). |
 | `--filter-state` | string |  | One state, e.g. `running`, `stopped`, `error`. |
-| `--q` | string |  | Part of the name, an address, or the v2 or OpenStack id. |
+| `--q` | string |  | Part of the name, an address, the server's `id` or its OpenStack id. |
 | `--filter-network` | string |  | Only servers with an address in this private network (`net_…`). |
 | `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
@@ -820,7 +820,7 @@ Add a subnet. `POST /projects/{project}/cloud/networks/{network}/subnets` · abi
 | Flag | Type | | Description |
 |---|---|---|---|
 | `--cidr` | string | required | IPv4 /8–/29 or IPv6 /48–/64, e.g. `10.0.0.0/24`. |
-| `--name` | string | required |  |
+| `--name` | string | required | Plain text, up to 255 characters. |
 
 ### `ph24 cloud subnets delete <network> <subnet>` ⚠
 
@@ -850,15 +850,15 @@ Attach a volume to a server. `POST /projects/{project}/cloud/volumes/{volume}/at
 
 Get a volume's backup schedule. `GET /projects/{project}/cloud/volumes/{volume}/backup-schedule` · ability `cloud.view` · beta
 
-### `ph24 cloud volumes backup-schedule update <volume>`
+### `ph24 cloud volumes backup-schedule update <volume>` 💶
 
 Set a volume's backup schedule. `PUT /projects/{project}/cloud/volumes/{volume}/backup-schedule` · ability `cloud.manage` · beta
 
 | Flag | Type | | Description |
 |---|---|---|---|
-| `--enabled` | boolean | required | On or off. Off by default: backups cost. |
-| `--keep` | integer |  | How many scheduled backups to keep, 1–30 (default 7). |
-| `--minute` | integer |  | Time of day in UTC as minutes after midnight, in steps of 10 (0–1430); default: the slot ph24 picked. |
+| `--enabled` | boolean | required | `true` turns the daily backup on, `false` off. Turning it off starts no new backups and deletes none: existing backups stay (and are billed) until deleted. Every new volume starts with the schedule of |
+| `--keep` | integer |  | How many scheduled backups to keep, 1–30 (a new schedule keeps 7). After each successful scheduled backup the oldest scheduled ones beyond this number are deleted; manual and protected backups never c |
+| `--minute` | integer |  | The daily start time in UTC as minutes after midnight, a multiple of 10 from 0 (00:00) to 1430 (23:50), e.g. 150 = 02:30 UTC; other values are refused (422). Left out or null: the current time stays ( |
 
 ### `ph24 cloud volumes backups create <volume>` 💶
 
@@ -866,7 +866,7 @@ Back up a volume. `POST /projects/{project}/cloud/volumes/{volume}/backups` · a
 
 | Flag | Type | | Description |
 |---|---|---|---|
-| `--name` | string |  | Hostname rules; default `<volume>-<yyyymmdd>-<hhmm>`. |
+| `--name` | string |  | The backup's name: `a-z`, `0-9`, `-`, 1–63 characters. Left out or null: `<volume name>-<yyyymmdd>-<hhmm>` (UTC). |
 | `--price-token` | string |  | The `price_token` of the price preview the dialog showed (`POST …/cloud/price-preview`): when the price changed since, the request is refused with `price-changed` and the new price. Optional for API c |
 
 ### `ph24 cloud volumes backups list <volume>`
@@ -1039,7 +1039,7 @@ Check domain names. `GET /projects/{project}/domain-check` · ability `services.
 
 ### `ph24 domain-contacts`
 
-List the contacts you can choose as a domain owner. `GET /projects/{project}/domain-contacts` · ability `services.order` · beta
+List the contacts you can choose as a domain holder. `GET /projects/{project}/domain-contacts` · ability `services.order` · beta
 
 | Flag | Type | | Description |
 |---|---|---|---|
@@ -1071,7 +1071,7 @@ Order a domain. `POST /projects/{project}/domains` · ability `services.order` �
 |---|---|---|---|
 | `--auth-code` | string |  | Transfers: the auth code from the current provider. |
 | `--code` | string |  | A discount coupon (`WELCOME20`). One that doesn't work refuses the order with `code-invalid`; repeated failures lock it for up to an hour. Missing: a coupon attached to the organization that fits, if  |
-| `--contact-id` | string | required | The owner from your organization's contacts (`con_…`); the domain gets its own copy. |
+| `--contact-id` | string | required | The holder: a contact from your organization's address book (`con_…`); the domain gets its own copy. |
 | `--immediate-start` | boolean |  | Consumers (billing profile without company name and VAT ID) only: `true` asks for the service to start at once, as the text shown says (`GET /projects/{project}/immediate-start`). Without it a consume |
 | `--immediate-start-text-version` | string |  | The `version` of the text shown with the box: `service` for a plan, `domain` for a domain. |
 | `--name` | string | required | The domain with its ending, e.g. `example.de` (Unicode or punycode). |
@@ -1109,7 +1109,7 @@ Write the mail DNS records. `POST /projects/{project}/domains/{domain}/mail/dns`
 
 | Flag | Type | | Description |
 |---|---|---|---|
-| `--replace` | boolean |  | Also removes the records in `dns.collisions`. |
+| `--replace` | boolean |  | `true` also removes the records in `dns.collisions`; default `false`. |
 
 ### `ph24 domains mail get <domain>`
 
@@ -1171,13 +1171,13 @@ Change the nameservers. `PUT /projects/{project}/domains/{domain}/nameservers` �
 
 ### `ph24 domains owner <domain>` 💶
 
-Change the owner. `PUT /projects/{project}/domains/{domain}/owner` · ability `services.manage` · beta
+Change the holder. `PUT /projects/{project}/domains/{domain}/owner` · ability `services.manage` · beta
 
 | Flag | Type | | Description |
 |---|---|---|---|
 | `--confirm` | string | required | The domain name, typed to confirm. |
 | `--contact-id` | string | required | From your organization's contacts (`con_…`); the domain gets its own copy. |
-| `--fee-cents` | integer |  | Where the registry charges for an owner change: the fee you confirm (net cents, from `owner_change_fee`). |
+| `--fee-cents` | integer |  | Where the registry charges for a holder change: the fee you confirm, in net cents (`owner_change_fee.net`). |
 
 ### `ph24 domains restore <domain>` 💶
 
@@ -1195,7 +1195,7 @@ Create a firewall. `POST /projects/{project}/firewalls` · ability `services.man
 
 | Flag | Type | | Description |
 |---|---|---|---|
-| `--description` | string |  |  |
+| `--description` | string |  | Optional free text, up to 255 characters; null or empty for none. |
 | `--body-dry-run` | boolean |  | Only check (lockout warning), save nothing. |
 | `--inbound` | json | required | Inbound traffic: the default (`policy`) and the `rules`. |
 | `--name` | string | required | Up to 64 characters, unique in the project. |
@@ -1221,7 +1221,17 @@ List firewalls. `GET /projects/{project}/firewalls` · ability `services.view` �
 | `--q` | string |  | Search in name and description. |
 | `--filter-server` | string |  | Only firewalls on this server (`vps_…`). |
 | `--filter-policy` | string |  | Only firewalls with this inbound default: `drop` or `allow`. |
+| `--filter-kind` | string |  | Only firewalls of this kind (beta): `block_inbound` = inbound default `drop`, outbound default `allow` and no rules in either direction, whatever their name. |
 | `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
+
+### `ph24 firewalls order-preview`
+
+Check firewalls for a new server. `POST /projects/{project}/firewalls/order-preview` · ability `services.view` · beta
+
+| Flag | Type | | Description |
+|---|---|---|---|
+| `--firewall-ids` | string[] | required | `fw_…` of this project in the order they are evaluated (1–25). |
+| `--os-image-id` | string |  | The image chosen (`osi_…`): a Windows image is checked for Remote Desktop (TCP 3389), every other one for SSH (TCP 22). |
 
 ### `ph24 firewalls servers <firewall>`
 
@@ -1243,7 +1253,7 @@ Change a firewall. `PUT /projects/{project}/firewalls/{firewall}` · ability `se
 
 | Flag | Type | | Description |
 |---|---|---|---|
-| `--description` | string |  |  |
+| `--description` | string |  | Optional free text, up to 255 characters; null or empty for none. |
 | `--body-dry-run` | boolean |  | Only check (lockout warning), save nothing. |
 | `--inbound` | json | required | Inbound traffic: the default (`policy`) and the `rules`. |
 | `--name` | string | required | Up to 64 characters, unique in the project. |
@@ -1279,7 +1289,7 @@ Create an IP list. `POST /projects/{project}/ip-lists` · ability `services.mana
 
 | Flag | Type | | Description |
 |---|---|---|---|
-| `--description` | string |  |  |
+| `--description` | string |  | Optional free text, up to 255 characters; null or empty for none. |
 | `--body-dry-run` | boolean |  | Only check (lockout warning), save nothing. |
 | `--entries` | json[] | required | Up to 1,000 entries by default (`firewall-limit-reached` above; a list with more from before only shrinks). |
 | `--name` | string | required | Up to 64 characters, unique in the project. |
@@ -1310,7 +1320,7 @@ Change an IP list. `PUT /projects/{project}/ip-lists/{ipList}` · ability `servi
 
 | Flag | Type | | Description |
 |---|---|---|---|
-| `--description` | string |  |  |
+| `--description` | string |  | Optional free text, up to 255 characters; null or empty for none. |
 | `--body-dry-run` | boolean |  | Only check (lockout warning), save nothing. |
 | `--entries` | json[] | required | Up to 1,000 entries by default (`firewall-limit-reached` above; a list with more from before only shrinks). |
 | `--name` | string | required | Up to 64 characters, unique in the project. |
@@ -1328,7 +1338,7 @@ Install an add-on. `POST /projects/{project}/kubernetes/clusters/{cluster}/addon
 | Flag | Type | | Description |
 |---|---|---|---|
 | `--name` | string | required | The add-on's name from `addons/available`. |
-| `--variables` | string[] |  | Its settings by `name` of the form's fields. |
+| `--variables` | json |  | The add-on's settings, keyed by the `name` of its form's fields (`addons/available`): a string for `text` |
 
 ### `ph24 kubernetes addons delete <cluster> <addon>` ⚠
 
@@ -1361,10 +1371,10 @@ Create a Kubernetes cluster. `POST /projects/{project}/kubernetes/clusters` · a
 | Flag | Type | | Description |
 |---|---|---|---|
 | `--audit-logging` | boolean |  | Kubernetes audit logging with the recommended policy. Default off; can be switched later. |
-| `--cni` | cilium\|canal |  | The CNI of a cluster (S-091 R14, owner Q3): Cilium (default, eBPF proxy mode) or Canal; only at create. |
+| `--cni` | cilium\|canal |  | A cluster's network plugin (CNI): `cilium` (the default, with eBPF proxy mode) or `canal` (IPVS proxy mode). Chosen when the cluster is created; it can't be changed later. |
 | `--location` | string |  | The location's code, e.g. `fra1`. Optional; when sent, the location the project's cloud was set up in. |
-| `--name` | string | required | Lower-case letters, digits and hyphens; the MachineDeployment keeps the first name. |
-| `--node-pool` | json |  | The first node pool (S-092), added once the control plane is healthy; leave it out for a cluster without workers. |
+| `--name` | string | required | The cluster's name, unique in the project. |
+| `--node-pool` | json |  | The first node pool, with the fields of a node pool create (`name`, `flavor`, `image`, `availability_zone`, |
 | `--opa` | boolean |  | OPA Gatekeeper. Default off; can be switched later. |
 | `--pod-cidr` | string |  | Private range for pods (default `172.25.0.0/16`, /8 to /22). Can't be changed later. |
 | `--service-cidr` | string |  | Private range for services (default `10.240.16.0/20`, /12 to /24). Can't be changed later. |
@@ -1473,13 +1483,13 @@ Change or scale a node pool. `PATCH /projects/{project}/kubernetes/clusters/{clu
 | Flag | Type | | Description |
 |---|---|---|---|
 | `--autoscaling` | json |  | `{min, max}` lets the pool grow and shrink by itself; null switches it off. The maximum isn't checked against the quota. |
-| `--availability-zone` | string | required | A compute availability zone of the location. |
+| `--availability-zone` | string |  | A compute availability zone of the location. |
 | `--disk-gb` | integer |  | Root disk per node in GB; default: the flavor's disk. |
-| `--flavor` | string | required | An offered flavor's id (`GET /cloud/flavors`) with at least `flavor_min_vcpus` vCPUs (`…/kubernetes/worker-images`); a pool keeps a smaller one it already has. |
-| `--image` | string | required | An id from `GET …/kubernetes/worker-images`. |
+| `--flavor` | string |  | An offered flavor's id (`GET /cloud/flavors`) with at least `flavor_min_vcpus` vCPUs (`…/kubernetes/worker-images`); a pool keeps a smaller one it already has. |
+| `--image` | string |  | An id from `GET …/kubernetes/worker-images`. |
 | `--kubelet-version` | string |  | Kubelet version, never newer than the control plane; default: the control plane's. |
-| `--name` | string | required | Lower-case letters, digits and hyphens; the MachineDeployment keeps the first name. |
-| `--replicas` | integer | required | Number of nodes, 0 or more. |
+| `--name` | string |  | Lower-case letters, digits and hyphens; the MachineDeployment keeps the first name. |
+| `--replicas` | integer |  | Number of nodes, 0 or more. |
 | `--ssh-keys` | string[] |  | Panel SSH keys (`sshk_…`); their public keys go onto the nodes. Changing them replaces the nodes. |
 | `--volume-type` | string |  | An offered volume type's id; default: the location's default type. |
 
@@ -1504,6 +1514,27 @@ List the worker images. `GET /projects/{project}/kubernetes/worker-images` · ab
 |---|---|---|---|
 | `--location` | string |  | Location code, for a project without cloud resources yet. |
 
+## pay-ahead
+
+### `ph24 pay-ahead preview`
+
+Preview paying several services of the project ahead. `POST /projects/{project}/pay-ahead/preview` · ability `services.manage` · beta
+
+| Flag | Type | | Description |
+|---|---|---|---|
+| `--periods` | integer | required | How many periods (months, or 30 days on the cycle of the previous system) to pay ahead each service: 1–12; a service with fewer left gets only those. |
+| `--subscriptions` | string[] |  | The services (`sub_…`) to pay ahead, each once; omitted: every service that can be paid ahead now. |
+
+### `ph24 pay-ahead run` 💶
+
+Pay several services of the project ahead. `POST /projects/{project}/pay-ahead` · ability `services.manage` · beta
+
+| Flag | Type | | Description |
+|---|---|---|---|
+| `--expected-total` | json | required | The total the preview showed (`total.amount`, cents incl. VAT): another total now answers `price-changed` and nothing is charged. |
+| `--periods` | integer | required | How many periods to pay ahead each service: 1–12; a service with fewer left gets only those. |
+| `--subscriptions` | string[] | required | The services (`sub_…`) to pay ahead, each once. |
+
 ## project
 
 ### `ph24 project get`
@@ -1523,10 +1554,10 @@ Report illegal content. `POST /public/abuse-notices` · beta
 | Flag | Type | | Description |
 |---|---|---|---|
 | `--answer` | string | required | The answer to the challenge's `question`, in digits. |
-| `--category` | illegal_content\|copyright\|phishing\|malware\|spam\|network_attack\|crypto_mining\|child_sexual_abuse\|terrorism\|privacy\|other | required | What a notice is about (S-072 R17). Crypto mining isn't allowed on any product (owner decision 18). |
+| `--category` | illegal_content\|copyright\|phishing\|malware\|spam\|network_attack\|crypto_mining\|child_sexual_abuse\|terrorism\|privacy\|other | required | What an abuse notice is about. Crypto mining isn't allowed on any product. |
 | `--challenge` | string | required | From `GET /public/abuse-notices/challenge`. |
-| `--email` | string | required | The confirmation of receipt and our decision go here. |
-| `--explanation` | string | required | Why you think it is illegal or against our terms. |
+| `--email` | string | required | The confirmation of receipt and the decision on the notice go to this address. |
+| `--explanation` | string | required | Why the content is illegal or against the terms of service, 10 to 5000 characters. |
 | `--good-faith` | yes\|on\|1\|1\|true\|true | required | You confirm that the notice is accurate and complete to the best of your knowledge (Art. 16 (2) (d) DSA). |
 | `--locations` | string | required | Where exactly: URLs or IP addresses, one per line. |
 | `--name` | string | required | Your name. |
@@ -1570,14 +1601,14 @@ Cancel a contract. `POST /public/cancellations` · beta
 
 | Flag | Type | | Description |
 |---|---|---|---|
-| `--answer` | string | required |  |
-| `--challenge` | string | required |  |
+| `--answer` | string | required | The answer to the challenge's `question`, in digits. |
+| `--challenge` | string | required | The `challenge` from the form's challenge endpoint, unchanged. |
 | `--contract` | string | required | The order number or the name of the service, e.g. `example.de` or `Server web-1`. |
-| `--email` | string | required | The acknowledgement goes here, and our answer. |
-| `--end-date` | string |  |  |
+| `--email` | string | required | The acknowledgement and the answer go to this address. |
+| `--end-date` | string |  | The day the contract should end (YYYY-MM-DD, today or later). Missing or null: as soon as possible. |
 | `--name` | string | required | Your name. |
-| `--reason` | string |  |  |
-| `--solution` | string | required |  |
+| `--reason` | string |  | Why the contract is cancelled for cause, up to 1000 characters: required with `for_cause`, not allowed otherwise. |
+| `--solution` | string | required | A number so that SHA-256 of `<challenge>.<solution>` starts with `difficulty` zero bits. |
 | `--type` | ordinary\|for_cause | required | What kind of cancellation (§ 312k Abs. 3 BGB): ordinary, or for cause with its reason. |
 
 ### `ph24 public catalog plan-group <slug>`
@@ -1586,7 +1617,7 @@ Show a plan group. `GET /public/catalog/plan-groups/{slug}` · beta
 
 | Flag | Type | | Description |
 |---|---|---|---|
-| `--campaign-token` | string |  | The private link token of the campaign segment the group belongs to (S-098). |
+| `--campaign-token` | string |  | The private link token of the campaign segment the group belongs to. |
 
 ### `ph24 public catalog plans <product>`
 
@@ -1712,12 +1743,12 @@ Withdraw from a contract. `POST /public/withdrawals` · beta
 
 | Flag | Type | | Description |
 |---|---|---|---|
-| `--answer` | string | required |  |
-| `--challenge` | string | required |  |
+| `--answer` | string | required | The answer to the challenge's `question`, in digits. |
+| `--challenge` | string | required | The `challenge` from the form's challenge endpoint, unchanged. |
 | `--contract` | string | required | The order number or the name of the service, e.g. `example.de` or `Server web-1`. |
-| `--email` | string | required | The acknowledgement goes here, and our answer. |
+| `--email` | string | required | The acknowledgement and the answer go to this address. |
 | `--name` | string | required | Your name. |
-| `--solution` | string | required |  |
+| `--solution` | string | required | A number so that SHA-256 of `<challenge>.<solution>` starts with `difficulty` zero bits. |
 
 ## realtime
 
@@ -1801,10 +1832,10 @@ Order a service. `POST /projects/{project}/subscriptions` · ability `services.o
 | `--addons` | json[] |  | Addons with the number of steps, e.g. `[{"addon_id": "add_…", "steps": 2}]`. Missing = none. |
 | `--auto-renew` | boolean |  | With `prepay`: `true` = you agree that the prepayment renews automatically with the same period and discount (can be turned off any time). Never assumed. |
 | `--billing` | hourly\|monthly_advance\|prepay |  | `hourly`, `monthly_advance` or `prepay` (3, 6 or 12 months in advance at the plan's discount). Missing = the product's default. Only options the catalog lists for the product / plan. |
-| `--bonus` | string |  | Beta (S-136): the free bonus chosen, a `key` of the plan's `bonus_options`. Required when the plan has any (`validation`, field `bonus`), refused when it has none. |
-| `--campaign-token` | string |  | A campaign's private link token (S-098): needed for the plans of a segment shown only through its link. |
+| `--bonus` | string |  | Beta: the free bonus chosen, a `key` of the plan's `bonus_options`. Required when the plan has any (`validation` error on `bonus` otherwise), refused when it has none. |
+| `--campaign-token` | string |  | A campaign's private link token (22 characters): needed for the plans a campaign offers only through its private link. |
 | `--code` | string |  | A discount coupon (`WELCOME20`). One that doesn't work refuses the order with `code-invalid`; repeated failures lock it for up to an hour. Missing: a coupon attached to the organization that fits, if  |
-| `--extras` | string[] |  | Beta (S-136): paid extras next to the bonus, keys of the plan's `bonus_options` with an `extra_price`, each at most once and never the bonus's own key (`validation`, field `extras`). |
+| `--extras` | string[] |  | Beta: paid extras next to the bonus: keys of the plan's `bonus_options` that have an `extra_price`, each at most once and never the bonus's own key (`validation` error on `extras` otherwise). |
 | `--follow-up` | hourly\|monthly_advance |  | With `prepay`: how the service is billed after the prepayment if it isn't renewed, `hourly` or `monthly_advance`. Missing = the product's default. |
 | `--immediate-start` | boolean |  | Consumers (billing profile without company name and VAT ID) only: `true` asks for the service to start at once, as the text shown says (`GET /projects/{project}/immediate-start`). Without it a consume |
 | `--immediate-start-text-version` | string |  | The `version` of the text shown with the box: `service` for a plan, `domain` for a domain. |
@@ -1872,7 +1903,7 @@ Change the plan. `PUT /projects/{project}/subscriptions/{subscription}/plan` · 
 |---|---|---|---|
 | `--keep-disk` | boolean |  | Servers only: keep the current disk size on an upgrade, so a later downgrade works without reinstalling. Default false. |
 | `--plan-id` | string | required | The new plan (`pln_…`): same plan group, or a regular plan when the service is a promotion. |
-| `--reinstall` | json |  | Servers only, when the new plan's disk is smaller (S-028 R25): the server is reinstalled, everything on its disk is deleted. |
+| `--reinstall` | json |  | Servers only, when the new plan's disk is smaller: the server is reinstalled with this operating system, and everything on its disk is deleted. |
 
 ### `ph24 subscriptions plan-options <subscription>`
 
@@ -1916,13 +1947,13 @@ List the server's activity. `GET /projects/{project}/vps/{vps}/activity` · abil
 
 ### `ph24 vps backup-job <vps>`
 
-Set the daily backup. `PUT /projects/{project}/vps/{vps}/backup-job` · ability `services.manage` · beta
+Set the daily backup schedule. `PUT /projects/{project}/vps/{vps}/backup-job` · ability `services.manage` · beta
 
 | Flag | Type | | Description |
 |---|---|---|---|
-| `--enabled` | boolean | required | `false` pauses the daily backups; the kept ones stay. |
-| `--keep` | integer | required | Daily backups to keep, 1 to the slots. |
-| `--minute` | integer | required | Minute of the day in UTC, 0–1439. |
+| `--enabled` | boolean |  | `true` runs the daily backup; `false` pauses it: no new daily backups and none deleted, the existing |
+| `--keep` | integer |  | How many daily backups to keep: 1 up to the server's backup slots (`slots` of `GET …/backups`; the 100 of |
+| `--minute` | integer | required | When the daily backup starts: the minute of the day in UTC, 0–1439 (hours × 60 + minutes). Example: 180 = |
 
 ### `ph24 vps backups create <vps>`
 
@@ -1951,6 +1982,14 @@ Protect a backup. `PATCH /projects/{project}/vps/{vps}/backups/{backup}` · abil
 | Flag | Type | | Description |
 |---|---|---|---|
 | `--protected` | boolean | required | `true` protects the backup, `false` lets the daily job remove it again. |
+
+### `ph24 vps billing`
+
+Get the billing of servers. `GET /projects/{project}/vps/billing` · ability `services.view` · beta
+
+| Flag | Type | | Description |
+|---|---|---|---|
+| `--ids` | string | required | Server IDs (`vps_…`), comma-separated, 1–100. |
 
 ### `ph24 vps commands list <vps>`
 
@@ -2071,6 +2110,7 @@ List the servers of a project. `GET /projects/{project}/vps` · ability `service
 | `--filter-state` | string |  | `provisioning`, `running`, `stopped`, `provision_failed`, `deleting`, `deleted` or `released_to_v1`. |
 | `--q` | string |  | Search in the hostname, the label and the server ID, or an IP address of the server: a whole address (an IPv6 address finds its /64), the /64 as CIDR, or its first IPv4 octets (`203.0.113`) or IPv6 gr |
 | `--filter-subscription` | string |  | Only the server of this service (`sub_…`). |
+| `--exclude` | string |  | `billing`: every server's `billing` is null, which answers faster on a project with many servers; get the billing of the servers on the page from `GET /projects/{project}/vps/billing`. Beta. |
 | `--page` | integer |  | Numbered pages instead of cursors (1-based): `meta` then also has `page`, `total` and `last_page`, and the cursors are null. A page past the end answers the last page. Not together with `cursor` (422) |
 
 ### `ph24 vps media <vps>`
@@ -2085,7 +2125,7 @@ Set the CD drives and boot order. `PUT /projects/{project}/vps/{vps}/media` · a
 
 ### `ph24 vps port25 <vps>`
 
-Unblock port 25 for outgoing mail. `POST /projects/{project}/vps/{vps}/port25-request` · ability `services.manage` · beta
+Unblock port 25 for outgoing mail (replaced by the mail port request form). `POST /projects/{project}/vps/{vps}/port25-request` · ability `services.manage` · beta
 
 | Flag | Type | | Description |
 |---|---|---|---|
@@ -2185,7 +2225,7 @@ Sync the DNS records now. `POST /projects/{project}/webhostings/{webhosting}/dns
 
 | Flag | Type | | Description |
 |---|---|---|---|
-| `--replace` | boolean |  | Your records that stand in the way of a conflict are removed and the hosting's are written. |
+| `--replace` | boolean |  | `true`: your records listed as conflicts are removed and the hosting's are written; default `false`. |
 
 ### `ph24 webhostings dns sync-setting <webhosting>`
 
@@ -2215,6 +2255,10 @@ Look at a domain before using it. `GET /projects/{project}/webhostings/domain-fa
 ### `ph24 webhostings get <webhosting>`
 
 Get a webhosting. `GET /projects/{project}/webhostings/{webhosting}` · ability `webhosting.view` · beta
+
+### `ph24 webhostings handovers list <webhosting>`
+
+List a webhosting's hand-overs. `GET /projects/{project}/webhostings/{webhosting}/handovers` · ability `services.handover` · beta
 
 ### `ph24 webhostings list`
 
@@ -2377,3 +2421,6 @@ Read the usage again. `POST /projects/{project}/webhostings/{webhosting}/usage/r
 | `handover-not-pending` | 409 | This hand-over is no longer open. |
 | `service-handover-pending` | 409 | This service is being handed over to another customer. |
 | `search-unavailable` | 503 | The search is temporarily unavailable. |
+| `mail-port-request-open` | 409 | A mail port request of this organization is still open. |
+| `mail-port-cooldown` | 409 | A new mail port request isn't possible yet. |
+| `mail-port-form-required` | 409 | Mail ports are requested with the mail port request form. |
