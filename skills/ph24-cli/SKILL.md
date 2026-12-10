@@ -1,11 +1,11 @@
 ---
 name: ph24-cli
-description: The ph24 CLI for the ProHosting24 (ph24.io) API, generated from its OpenAPI spec. Use for anything on ph24 / ProHosting24 from the terminal — signing in with a project API token, finding commands with ph24 cli search, ph24 schema, and running its 309 API commands (cloud, vps, kubernetes, subscriptions, webhostings, domains, firewalls, dns-zones, ip-lists, catalog, handovers, pay-ahead). Use whenever the user mentions ph24, ProHosting24 or their servers, domains or cloud there.
+description: The ph24 CLI for the ProHosting24 (ph24.io) API, generated from its OpenAPI spec. Use for anything on ph24 / ProHosting24 from the terminal — signing in with a project API token, finding commands with ph24 cli search, ph24 schema, and running its 310 API commands (cloud, vps, kubernetes, subscriptions, domains, webhostings, firewalls, dns-zones, ip-lists, catalog, handovers, pay-ahead). Use whenever the user mentions ph24, ProHosting24 or their servers, domains or cloud there.
 ---
 
 # ProHosting24 CLI (`ph24`)
 
-`ph24` is a command-line interface for the ph24 API (`https://ph24.io/api/v1`). Its 309 API commands are generated from the OpenAPI spec (ph24 API 1.0.0): every endpoint that works with a project API token, plus the public catalogue endpoints. Account, organization, login and token management are customer-area only and are not in the CLI.
+`ph24` is a command-line interface for the ph24 API (`https://ph24.io/api/v1`). Its 310 API commands are generated from the OpenAPI spec (ph24 API 1.0.0): every endpoint that works with a project API token, plus the public catalogue endpoints. Account, organization, login and token management are customer-area only and are not in the CLI.
 
 **Prefer retrieval over memory.** Describe the task to `ph24 cli search`, inspect the match with `ph24 schema` or `--help`, and preview with `--dry-run` before running a command you have not verified.
 
@@ -41,7 +41,7 @@ Command groups:
 - `domain-check` (1): Domains
 - `domain-contacts` (1): Domains
 - `domain-prices` (1): Domains
-- `domains` (16): Domains, Mailboxes
+- `domains` (17): Domains, Mailboxes
 - `firewalls` (8): Server firewalls
 - `handovers` (2): Services
 - `immediate-start` (1): Services

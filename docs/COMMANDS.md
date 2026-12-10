@@ -2,7 +2,7 @@
 
 Generated from the [ph24 OpenAPI spec](https://ph24.io/docs/api/openapi.json) (ph24 API 1.0.0). Do not edit: run `bun run generate`.
 
-309 commands. ⚠ = destructive (needs `--force`), 💶 = may cost money.
+310 commands. ⚠ = destructive (needs `--force`), 💶 = may cost money.
 
 ## catalog
 
@@ -1178,6 +1178,10 @@ Change the holder. `PUT /projects/{project}/domains/{domain}/owner` · ability `
 | `--confirm` | string | required | The domain name, typed to confirm. |
 | `--contact-id` | string | required | From your organization's contacts (`con_…`); the domain gets its own copy. |
 | `--fee-cents` | integer |  | Where the registry charges for a holder change: the fee you confirm, in net cents (`owner_change_fee.net`). |
+
+### `ph24 domains renewal cancel <domain>` 💶
+
+Cancel a paid renewal. `POST /projects/{project}/domains/{domain}/renewal/cancel` · ability `services.manage` · beta
 
 ### `ph24 domains restore <domain>` 💶
 
