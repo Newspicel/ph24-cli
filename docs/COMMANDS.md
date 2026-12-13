@@ -2428,3 +2428,4 @@ Read the usage again. `POST /projects/{project}/webhostings/{webhosting}/usage/r
 | `mail-port-request-open` | 409 | A mail port request of this organization is still open. |
 | `mail-port-cooldown` | 409 | A new mail port request isn't possible yet. |
 | `mail-port-form-required` | 409 | Mail ports are requested with the mail port request form. |
+| `backup-storage-read-only` | 409 | New backups are paused for maintenance. |
