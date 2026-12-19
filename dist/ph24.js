@@ -826,7 +826,7 @@ function toFlag(name) {
 function includeOp(op) {
   if (op["x-session-only"])
     return null;
-  if (op.security?.some((s) => ("apiToken" in s)))
+  if (op.security?.some((s) => "apiToken" in s))
     return "token";
   if (typeof op.operationId === "string" && op.operationId.startsWith("public."))
     return "none";
